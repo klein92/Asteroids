@@ -4,7 +4,7 @@ import pygame
 
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
-from constants import SCREEN_HEIGHT, SCREEN_WIDTH
+from constants import SCREEN_HEIGHT, SCREEN_WIDTH, ASTEROID_MIN_RADIUS
 from logger import log_event, log_state
 from player import Player
 from shot import Shot
@@ -18,8 +18,12 @@ def main():
     pygame.init()
 
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    background_image = pygame.image.load("resources/skybox-space-galaxy.png")
+    scaled_image = pygame.transform.scale(background_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     dt = 0.0
+    score = 0
+    font = pygame.font.Font(None, 36)
 
     shots = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
@@ -39,7 +43,9 @@ def main():
             if event.type == pygame.QUIT:
                 return
 
-        screen.fill("black")
+        screen.blit(scaled_image, (0, 0))
+        text_surface = font.render(f"Score: {score}", True, "white")
+        screen.blit(text_surface, (10, 10))  # (x, y) pixel coordinates (top-left corner)
         updatable.update(dt)
         for sprite in drawable:
             sprite.draw(screen)
@@ -54,6 +60,8 @@ def main():
             for shot in shots:
                 if asteroid.collides_with(shot):
                     log_event("asteroid_shot")
+                    if asteroid.radius <= ASTEROID_MIN_RADIUS:
+                        score += 10
                     asteroid.split()
                     shot.kill()
 
